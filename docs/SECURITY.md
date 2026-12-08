@@ -3,7 +3,7 @@
 ## Current controls
 
 - Supabase configuration uses only the project URL and publishable key. No
-  service-role key or provider secret is used in this application.
+  service-role key is used in this application.
 - Auth inputs are validated in server actions with Zod; errors shown to users
   do not include raw Supabase error details.
 - Auth cookies are handled through `@supabase/ssr`; `proxy.ts` refreshes and
@@ -13,16 +13,37 @@
 - The account page and profile action derive the user ID from verified claims,
   never from a submitted form value. The account route redirects unauthenticated
   requests to sign-in.
+- OpenAI keys are validated server-side, encrypted with Node.js
+  AES-256-GCM using a random 96-bit nonce and a server-only versioned keyring,
+  with user/provider identity bound as authenticated additional data, and
+  never returned to the browser. The keyring must be backed up securely.
+- The database grants authenticated users access only to non-secret provider
+  metadata. An owner-bound RPC returns their own ciphertext; decryption remains
+  server-only. Other users and admins do not receive provider key plaintext.
+- Workspace API calls require an authenticated session and same-site `Origin`,
+  bound the request body and message count, validate models against the
+  provider account, time out upstream calls, and require per-request billing
+  confirmation. A database RPC enforces a per-user request-rate limit.
+- Request logs omit prompt content and credentials. Upstream error bodies are
+  not returned to callers.
 - `.env*` is ignored and `.env.example` contains placeholders only.
 
 ## Current limitations and release checklist
 
-- No application-level rate limits exist yet. Configure Supabase Auth limits
-  and add server-side limits before exposing expensive API operations.
-- Migration and profile-policy behavior passed a temporary PostgreSQL fixture
-  test, but has not been run against a local or live Supabase stack here.
-- No provider secret encryption, OneAPI key lifecycle, gateway, upload
-  processing, audit log, or production headers/CSP policy exists yet.
+- Authentication rate limiting still depends on Supabase Auth configuration.
+- AI request limiting is five starts per user per minute; no daily budget,
+  provider spend cap, or platform billing guard exists. The billing checkbox
+  is explicit consent to call the selected provider, not a price guarantee.
+- The app has no automated encryption-key rotation operation. Retain prior
+  key versions during rotation and re-encrypt credentials before retiring
+  them. Loss of all key versions makes stored keys unrecoverable.
+- Both migrations were applied to a temporary PostgreSQL 17 database with
+  minimal Supabase Auth fixtures. Provider RLS isolation, denial of encrypted
+  column reads, owner-scoped ciphertext RPC behavior, and the five-per-minute
+  limit passed there; a real Supabase stack and Auth integration remain
+  untested.
+- No OneAPI key lifecycle, public gateway, upload processing, audit log,
+  CSP policy, or production deployment is configured.
 - Before release, test anonymous access, cross-user access, role escalation,
   auth confirmation, password recovery, account deletion, and cookie/session
   behavior in an isolated Supabase project.

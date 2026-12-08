@@ -3,10 +3,11 @@
 **All AI. One Workspace. One API.**
 
 OneAPI Hub is being built as a secure workspace for connecting AI providers,
-discovering supported models, and using a unified API. This repository is in
-the foundation phase: the Next.js application shell, Supabase auth wiring, and
-initial profile migration are present. Provider connections, AI requests, and
-the public API are not implemented yet.
+discovering supported models, and using a unified API. The current app includes
+Supabase authentication, an encrypted OpenAI BYOK connection, provider-backed
+model discovery, and explicit-consent streaming text chat. The broader
+multi-provider catalogue, persistent workspace, public OneAPI API, and
+additional product phases remain incomplete.
 
 ## Requirements
 
@@ -22,9 +23,12 @@ cp .env.example .env.local
 ```
 
 Set `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, and `SITE_URL` in
-`.env.local`. The app reads these server-side at request time; do not rename
-them with a `NEXT_PUBLIC_` prefix. Never put a Supabase service-role key or
-provider API key in a browser-exposed variable. Apply the SQL migration in
+`.env.local`. Generate a 32-byte provider encryption key with
+`openssl rand -base64 32`, then set `PROVIDER_ENCRYPTION_KEYS` to
+`{"1":"<generated-base64-key>"}` and `PROVIDER_ENCRYPTION_KEY_VERSION=1`.
+Keep these values server-side; do not rename them with a `NEXT_PUBLIC_`
+prefix. Never put a Supabase service-role key or provider API key in a
+browser-exposed variable. Apply every SQL migration in
 `supabase/migrations/` to the project and allow `/auth/callback` as an Auth
 redirect URL in Supabase.
 
@@ -58,9 +62,12 @@ npx playwright install --with-deps chromium
 - Implemented: responsive foundation overview, Supabase SSR client and session
   refresh, sign-up/sign-in/password-recovery actions, email confirmation
   callback, verified-session account settings, profile display-name updates,
-  sign-out, and an RLS-protected profile schema.
-- Not implemented: provider/BYOK management, model catalogue, AI chat, API
-  keys, public gateway, metering, billing, teams, or admin tools.
+  sign-out, an RLS-protected profile schema, one encrypted/validated OpenAI
+  BYOK connection, account-scoped model discovery, and explicit-consent
+  streaming chat with basic request throttling.
+- Not implemented: conversation persistence, additional providers, verified
+  free/paid metadata, OneAPI developer keys/public gateway, images/audio,
+  files, billing, teams, or admin tools.
 
 See [docs/PRODUCT_SPEC.md](docs/PRODUCT_SPEC.md) for phase status and
 [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for environment and deployment notes.

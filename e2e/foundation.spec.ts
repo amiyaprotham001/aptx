@@ -10,11 +10,11 @@ test("overview introduces the product and marks unfinished modules", async ({
       name: "All AI. One workspace. One API.",
     }),
   ).toBeVisible();
-  await expect(page.getByText("Provider connections · planned")).toBeVisible();
+  await expect(page.getByText("Connect and validate your own OpenAI key.")).toBeVisible();
   await expect(page.getByText("Unified API · planned")).toBeVisible();
-  await expect(page.getByRole("link", { name: /provider connections/i })).toHaveCount(
-    0,
-  );
+  await expect(
+    page.getByRole("link", { name: "Manage providers" }),
+  ).toBeVisible();
 });
 
 test("Supabase configuration is read from the runtime environment", async ({

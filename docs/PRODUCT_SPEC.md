@@ -21,12 +21,15 @@ relevant tests exist.
   configuration. CI, focused unit tests, and Playwright shell/account-page
   smoke tests are present. Auth journeys and RLS still require a configured
   Supabase project and isolated test accounts.
-- [ ] Phase 2 — Provider adapters, secure BYOK storage, and a verified model
-  catalogue.
+- [ ] Phase 2 — Partial: one OpenAI adapter, encrypted BYOK lifecycle, and
+  account-backed model discovery exist. More providers, verified capability
+  and Free/Paid metadata, model details/favorites, and Supabase integration
+  tests remain.
 - [ ] Phase 3 — LiteLLM/internal gateway, public API, OneAPI keys, projects,
   scopes, rate limits, and usage accounting.
-- [ ] Phase 4 — Real AI workspace, conversations, streaming, playground, and
-  usage display.
+- [ ] Phase 4 — Partial: authenticated streaming text chat exists for a
+  connected OpenAI account. Persistent conversations/history, file handling,
+  playground, and verified usage display remain.
 - [ ] Phase 5 — Additional capability studios backed by real compatible
   providers.
 - [ ] Phase 6 — Assistants, knowledge/RAG, agents, MCP, automation, and
@@ -34,10 +37,34 @@ relevant tests exist.
 - [ ] Phase 7 — Admin, operations, security, accessibility, performance, and
   release hardening.
 
+The Definition of Done for a release candidate is **not met**. This repository
+does not yet have a configured Supabase project, live provider credential,
+public developer API, or production deployment.
+
+## Required product scope status
+
+| Area | Implemented and verified here | Remaining before the area is complete |
+| --- | --- | --- |
+| A. Accounts and onboarding | Email/password auth actions, callback, recovery, verified profile read/update, sign-out | Live Supabase auth journeys, onboarding, OAuth, session/device controls, export/deletion |
+| B. Dashboard | Honest foundation overview and setup status | Measured requests, activity, errors, favorites, and usage |
+| C. AI workspace | OpenAI text chat, account-scoped model selection, streaming, stop, per-request billing confirmation | Durable conversations/history, rename/archive, files, assistants, folders, exports, sharing, usage details |
+| D. Capability studios | Text chat only | Real, tested image/audio/video/document/search/coding/agent adapters |
+| E. Model discovery | Dynamic OpenAI account model IDs | Verified capability/modality, Free/Paid class, price, context/limits, detail pages, favorites, freshness |
+| F. Free/Paid hubs | No price claim; provider charging is disclosed and each chat requires confirmation | Reliable model cost/access metadata, Free Only/Paid Only modes, persistent consent settings, tested routing policy |
+| G. BYOK | One encrypted OpenAI key per user; validate, replace, rename, enable/disable, revoke | Other provider adapters, broader validation, automated key rotation and live Supabase integration |
+| H. Unified gateway | Authenticated same-origin workspace routes with safe errors, request IDs, bounded input/output and rate limiting | Public `/api/v1`, hashed OneAPI keys, projects/scopes/budgets, additional endpoints and gateway |
+| I. Developer center | Not implemented | Projects, developer keys/playground/docs/SDKs/logs/analytics |
+| J. Routing/fallback | No fallback; model must be listed for the caller's OpenAI account | User policies and compatibility-aware fallback with tested free/paid enforcement |
+| K. Personal AI/knowledge/MCP | Not implemented | Assistants, prompts, memory, private RAG, authorized tools, MCP and workflow controls |
+| L. Analytics/billing/teams | Request metadata only; no platform billing | Usage analytics, budgets/alerts, approved payment integration, teams, configured notifications |
+| M. Admin | Not implemented | Server-checked admin routes, catalogue controls, audit, operational dashboards |
+| Design/accessibility | Existing responsive dark design and basic keyboard/focus support | Light theme, persisted theme preference, full responsive/accessibility audit and component system |
+| Data governance | Auth-owned profiles, provider connections, safe request metadata, RLS and tested ownership RPCs | Remaining product schemas, Supabase-stack integration tests, retention jobs and account deletion workflow |
+
 ## Current user-visible behavior
 
 - The overview explains the product and indicates Supabase configuration
-  based only on syntactically valid public environment values; it does not
+  based only on syntactically valid server environment values; it does not
   claim the database is reachable.
 - Sign-up, sign-in, and password recovery validate inputs on the server and
   call Supabase Auth when configured. Recovery responses do not disclose
@@ -47,8 +74,14 @@ relevant tests exist.
 - `/account` verifies the session server-side, reads the caller's profile
   under RLS, permits only display-name changes, and supports sign-out. Missing
   database setup is shown as an error rather than a successful fallback.
-- AI/provider features are clearly labeled planned and have no active
-  navigation links.
+- `/providers` supports adding/replacing, validating, renaming,
+  enabling/disabling, and revoking one OpenAI BYOK connection. The API key is
+  validated against OpenAI's model-list endpoint and stored encrypted.
+- `/workspace` dynamically lists models returned by the connected OpenAI
+  account and streams chat completions through a same-origin authenticated
+  route. Billing must be explicitly confirmed per request; model prices and
+  Free/Paid classification are unknown. Conversation content is not persisted.
+- Other providers and capabilities remain marked planned or unsupported.
 
 ## Product rules
 

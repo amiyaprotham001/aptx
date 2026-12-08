@@ -12,6 +12,7 @@ import {
   Layers3,
   LockKeyhole,
   MessageSquareText,
+  Network,
   ShieldCheck,
   Sparkles,
   Unplug,
@@ -23,7 +24,7 @@ import { Suspense } from "react";
 import { getSupabaseConfigurationStatus } from "@/lib/supabase/config";
 
 const capabilities = [
-  { icon: MessageSquareText, label: "Chat", status: "Planned" },
+  { icon: MessageSquareText, label: "Chat", status: "OpenAI connection required" },
   { icon: ImageIcon, label: "Images", status: "Planned" },
   { icon: AudioLines, label: "Audio", status: "Planned" },
   { icon: Code2, label: "Developer API", status: "Planned" },
@@ -73,6 +74,14 @@ async function HomeContent() {
           <Link className="nav-item active" href="/" aria-label="Overview" aria-current="page">
             <Command size={17} />
             <span>Overview</span>
+          </Link>
+          <Link className="nav-item" href="/workspace">
+            <MessageSquareText size={17} />
+            <span>AI workspace</span>
+          </Link>
+          <Link className="nav-item" href="/providers">
+            <Network size={17} />
+            <span>Providers</span>
           </Link>
           <Link className="nav-item" href="/account">
             <UserRound size={17} />
@@ -198,10 +207,12 @@ async function HomeContent() {
                 </div>
                 <h3>Connect an AI provider</h3>
                 <p>
-                  Provider connections are not available yet. BYOK storage and
-                  provider validation are part of the next implementation phase.
+                  Connect and validate your own OpenAI key. Other providers are
+                  not supported yet.
                 </p>
-                <span className="planned-label">Provider connections · planned</span>
+                <Link className="text-link" href="/providers">
+                  Manage providers <ArrowUpRight size={15} />
+                </Link>
               </article>
 
               <article className="setup-card is-planned">
@@ -232,7 +243,11 @@ async function HomeContent() {
                 <div className="capability-card" key={label}>
                   <span className="capability-icon"><Icon size={18} /></span>
                   <span className="capability-name">{label}</span>
-                  <span className="capability-status">{status}</span>
+                  <span className="capability-status">
+                    {status === "OpenAI connection required" ? (
+                      <Link href="/workspace">{status}</Link>
+                    ) : status}
+                  </span>
                 </div>
               ))}
             </div>
