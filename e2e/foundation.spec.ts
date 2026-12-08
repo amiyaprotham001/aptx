@@ -57,6 +57,36 @@ test("account settings requires a verified session", async ({ page }) => {
   ).toBeVisible();
 });
 
+test("server actions accept an explicitly trusted forwarded origin", async ({
+  page,
+}) => {
+  test.skip(Boolean(process.env.CI), "CI uses the production server.");
+
+  await page.route("**/auth/sign-in", async (route) => {
+    const request = route.request();
+    const headers = request.headers();
+    if (request.method() === "POST" && headers["next-action"]) {
+      await route.continue({
+        headers: {
+          ...headers,
+          "x-forwarded-host": "proxy.example.test",
+        },
+      });
+      return;
+    }
+    await route.continue();
+  });
+
+  await page.goto("/auth/sign-in");
+  await page.getByLabel("Email address").fill("test@example.com");
+  await page.getByLabel("Password").fill("password-for-test");
+  await page.getByRole("button", { name: "Sign in" }).click();
+
+  await expect(page.locator("form.auth-form p[role='alert']")).toContainText(
+    "We couldn't sign you in",
+  );
+});
+
 test("overview has no horizontal overflow on a narrow mobile viewport", async ({
   page,
 }) => {

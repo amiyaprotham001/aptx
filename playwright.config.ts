@@ -26,6 +26,7 @@ export default defineConfig({
     url: baseURL,
     env: {
       SITE_URL: baseURL,
+      DEV_SERVER_ACTION_ALLOWED_ORIGINS: "localhost:3100,127.0.0.1:3100",
       SUPABASE_URL: "https://runtime-test.invalid",
       SUPABASE_PUBLISHABLE_KEY: "runtime-test-publishable-key",
     },

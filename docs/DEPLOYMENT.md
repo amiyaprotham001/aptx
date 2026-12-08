@@ -22,6 +22,8 @@ unavailable until valid Supabase configuration is present.
 | Name | Required for | Exposure |
 | --- | --- | --- |
 | `SITE_URL` | Email-confirmation and password-recovery callback destination | Server-side app origin; restrict redirects to the site origin. |
+| `DEV_SERVER_ACTION_ALLOWED_ORIGINS` | Development proxy whose `Origin` and `x-forwarded-host` differ | Optional comma-separated exact `Origin` hosts used only by `next dev`; include the port. |
+| `SERVER_ACTION_ALLOWED_ORIGINS` | Production proxy whose `Origin` and `x-forwarded-host` differ | Optional comma-separated exact `Origin` hosts used by production builds; include the port and trust only origins you control. |
 | `SUPABASE_URL` | Supabase Auth/database access | Server-side project URL. |
 | `SUPABASE_PUBLISHABLE_KEY` | Supabase client | Server-side publishable key; protect data with RLS. |
 | `PROVIDER_ENCRYPTION_KEY_VERSION` | Version used for newly saved provider keys | Server-only positive integer; initially `1`. |
@@ -32,6 +34,14 @@ the runtime environment without rebuilding the application. Do not expose
 them through `NEXT_PUBLIC_` variables. Never put a Supabase secret/service-role
 key, LiteLLM master key, or provider credential in a browser-exposed variable.
 No production deployment or paid resource is configured by this repository.
+
+If Next.js reports that the origin does not match `x-forwarded-host`, compare
+the request `Origin` with the forwarded host. In development, set
+`DEV_SERVER_ACTION_ALLOWED_ORIGINS`; in production builds, set
+`SERVER_ACTION_ALLOWED_ORIGINS` to the exact host from `Origin` (not the
+proxy's host), and restart/rebuild Next.js. Avoid broad wildcard entries. Add
+a development tunnel to the separate `allowedDevOrigins` setting only if
+Next.js blocks development assets from that hostname.
 
 Back up the encryption keyring in the deployment secret manager. Losing every
 key version makes stored provider connections unrecoverable. For rotation,
