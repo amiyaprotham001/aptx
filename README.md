@@ -59,12 +59,14 @@ npx playwright install --with-deps chromium
 
 ## Current scope
 
-- Implemented: responsive foundation overview, Supabase SSR client and session
+- Implemented: responsive foundation overview with recent account-owned
+  provider request metadata, Supabase SSR client and session
   refresh, sign-up/sign-in/password-recovery actions, email confirmation
   callback, verified-session account settings, profile display-name updates,
   sign-out, an RLS-protected profile schema, one encrypted/validated OpenAI
   BYOK connection, account-scoped model discovery, and explicit-consent
-  streaming chat with basic request throttling.
+  streaming chat with basic request throttling. The overview displays only
+  the five latest safe request records for the signed-in user.
 - Not implemented: conversation persistence, additional providers, verified
   free/paid metadata, OneAPI developer keys/public gateway, images/audio,
   files, billing, teams, or admin tools.

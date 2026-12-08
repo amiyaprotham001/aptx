@@ -17,6 +17,20 @@ test("overview introduces the product and marks unfinished modules", async ({
   ).toBeVisible();
 });
 
+test("overview makes account activity private and explicit when signed out", async ({
+  page,
+}) => {
+  await page.goto("/");
+
+  await expect(
+    page.getByRole("heading", { name: "Provider requests" }),
+  ).toBeVisible();
+  await expect(page.getByText("Request metadata only")).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "Sign in" }).last(),
+  ).toBeVisible();
+});
+
 test("Supabase configuration is read from the runtime environment", async ({
   page,
 }) => {

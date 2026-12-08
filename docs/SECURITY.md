@@ -10,6 +10,10 @@
   verifies claims on auth/account routes with `getClaims()`.
 - The profile table has RLS. Authenticated users can read their own profile
   and update only the display-name column; browser clients cannot assign roles.
+- The overview reads only the granted request-metadata columns from
+  `ai_request_events`; its RLS policy restricts rows to the authenticated
+  caller. Prompts, responses, credentials, and another user's records are not
+  returned to the dashboard.
 - The account page and profile action derive the user ID from verified claims,
   never from a submitted form value. The account route redirects unauthenticated
   requests to sign-in.

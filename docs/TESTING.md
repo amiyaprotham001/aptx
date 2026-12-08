@@ -11,10 +11,11 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-Unit tests cover auth schemas, encryption, and provider response validation.
+Unit tests cover auth schemas, encryption, provider response validation, and
+safe recent-activity metadata/status parsing.
 Playwright runs Chromium smoke checks against the overview, account forms,
 unauthenticated account-route protection, runtime Supabase configuration, and
-mobile layout.
+mobile layout, including the signed-out recent-activity state.
 The browser server receives test-only `.invalid` Supabase settings after the
 build, so the production test verifies request-time configuration without
 contacting an external project. Locally it starts the Next.js development

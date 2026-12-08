@@ -16,7 +16,8 @@ relevant tests exist.
 
 - [x] Phase 0 — Repository audit, initial product and architecture docs,
   dependency/license inventory, and delivery checklist.
-- [ ] Phase 1 — Foundation: app shell and responsive overview are implemented;
+- [ ] Phase 1 — Foundation: app shell, responsive overview, and an
+  account-scoped recent-request metadata panel are implemented;
   Supabase auth and the profile migration are wired but require project
   configuration. CI, focused unit tests, and Playwright shell/account-page
   smoke tests are present. Auth journeys and RLS still require a configured
@@ -46,7 +47,7 @@ public developer API, or production deployment.
 | Area | Implemented and verified here | Remaining before the area is complete |
 | --- | --- | --- |
 | A. Accounts and onboarding | Email/password auth actions, callback, recovery, verified profile read/update, sign-out | Live Supabase auth journeys, onboarding, OAuth, session/device controls, export/deletion |
-| B. Dashboard | Honest foundation overview and setup status | Measured requests, activity, errors, favorites, and usage |
+| B. Dashboard | Honest foundation overview, setup status, and latest five account-owned provider request records (status and latency when recorded) | Live configured-Supabase verification, request counts, trends, errors, favorites, and usage summaries |
 | C. AI workspace | OpenAI text chat, account-scoped model selection, streaming, stop, per-request billing confirmation | Durable conversations/history, rename/archive, files, assistants, folders, exports, sharing, usage details |
 | D. Capability studios | Text chat only | Real, tested image/audio/video/document/search/coding/agent adapters |
 | E. Model discovery | Dynamic OpenAI account model IDs | Verified capability/modality, Free/Paid class, price, context/limits, detail pages, favorites, freshness |
@@ -66,6 +67,11 @@ public developer API, or production deployment.
 - The overview explains the product and indicates Supabase configuration
   based only on syntactically valid server environment values; it does not
   claim the database is reachable.
+- The overview shows the signed-in user's five most recent provider request
+  records from the RLS-protected metadata table. It includes only provider,
+  model, request ID, timestamp, HTTP status, and recorded latency; it never
+  reads or displays prompts, responses, or credentials. Signed-out, empty,
+  configuration, and query-error states are distinct.
 - Sign-up, sign-in, and password recovery validate inputs on the server and
   call Supabase Auth when configured. Recovery responses do not disclose
   whether an account exists, and auth errors do not echo provider details.

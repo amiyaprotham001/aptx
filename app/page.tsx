@@ -22,6 +22,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { getSupabaseConfigurationStatus } from "@/lib/supabase/config";
+import { RecentActivity } from "@/components/recent-activity";
 
 const capabilities = [
   { icon: MessageSquareText, label: "Chat", status: "OpenAI connection required" },
@@ -230,6 +231,10 @@ async function HomeContent() {
             </div>
           </section>
 
+          <Suspense fallback={<RecentActivityFallback />}>
+            <RecentActivity />
+          </Suspense>
+
           <section className="capabilities-section">
             <div className="section-heading">
               <div>
@@ -275,6 +280,22 @@ async function HomeContent() {
         </main>
       </div>
     </div>
+  );
+}
+
+function RecentActivityFallback() {
+  return (
+    <section className="activity-section" aria-busy="true">
+      <div className="section-heading">
+        <div>
+          <p className="eyebrow">RECENT ACTIVITY</p>
+          <h2>Provider requests</h2>
+        </div>
+      </div>
+      <div className="activity-panel">
+        <p className="activity-message">Loading account activity…</p>
+      </div>
+    </section>
   );
 }
 

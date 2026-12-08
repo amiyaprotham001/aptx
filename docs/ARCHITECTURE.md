@@ -6,6 +6,7 @@
 Browser
   └── Next.js App Router (React Server Components by default)
       ├── Pages and accessible responsive UI
+      ├── Overview: latest safe request metadata read under caller-owned RLS
       ├── Server Actions: validated Supabase Auth operations
       ├── Protected account page/actions: verified claims + caller-owned profile
       ├── Provider actions: validate, encrypt, replace, disable, and revoke BYOK
